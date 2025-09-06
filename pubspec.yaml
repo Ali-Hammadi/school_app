@@ -1,0 +1,56 @@
+name: tfouki
+description: "A new Flutter project."
+publish_to: 'Google Play'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  sqflite:
+  path:
+  path_provider:
+  flutter_bloc:
+  equatable:
+  dartz:
+  dio:
+  flutter_secure_storage:
+  shared_preferences:
+  vimeo_video_player:
+
+  
+  cupertino_icons: 
+  
+  flutter_native_splash:
+flutter_native_splash:
+  android: true
+  ios: true
+  web: false
+  background_image: assets/images/app_logo/light_splash_screen.png
+  background_image_dark: assets/images/app_logo/dark_splash_screen.png
+  android_12:
+    image: assets/images/app_logo/light_splash_screen.png
+    image_dark: assets/images/app_logo/dark_splash_screen.png
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 
+
+flutter:
+
+  uses-material-design: true
+
+  assets:
+   - assets/images/icons/
+   - assets/images/app_logo/
+   - assets/database/afak.db
+
+  fonts:
+    - family: ReemKuffi
+      fonts:
+        - asset: assets/fonts/ReemKufi-VariableFont_wght.ttf
