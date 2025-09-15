@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tfouki/features/auth/domain/entities/student.dart';
 
 import 'package:tfouki/features/auth/presentation/pages/login_screen.dart';
 import 'package:tfouki/features/auth/presentation/pages/register_screen.dart';
@@ -14,7 +15,9 @@ class RouteGenerator {
       case '/LoginScreen':
         return MaterialPageRoute(builder: (_) => LoginScreen());
       case '/home':
-        return MaterialPageRoute(builder: (_) => HomeScreen());
+        final student = settings.arguments as Student;
+        return MaterialPageRoute(builder: (_) => HomeScreen(student: student));
+
       case '/notes':
         return MaterialPageRoute(builder: (_) => NotesScreen());
       case '/starred_questions':

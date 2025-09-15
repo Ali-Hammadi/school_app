@@ -1,6 +1,3 @@
-// تعديل سلوكي: لا نُصدر AuthUnauthenticated مباشرة بعد AuthFailure
-// حتى لا نُخفي رسالة الخطأ من الـ UI. المسؤولية لتحويل الشاشة تترك للـ UI
-// أو يمكن إضافة حقل في حالة الفشل يدل متى يجب التنقل.
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -28,6 +25,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   //----------------------------------------------------------------------------
   /// اختبار حالة التسجيل
+
   Future<void> checkAuthStatus() async {
     emit(AuthLoading());
 
@@ -35,14 +33,12 @@ class AuthCubit extends Cubit<AuthState> {
 
     result.fold(
       (failure) {
-        // أي فشل نعتبره غير مصادق؛ لكن نبقي الرسالة متاحة عبر
-        // AuthFailure
-        // إن أردنا
+        // أي فشل => غير مصادق
         emit(AuthUnauthenticated());
       },
       (user) {
         if (user != null) {
-          emit(UnRegisteredAccount());
+          emit(AuthAuthenticated(user)); // <- تصحيح هنا
         } else {
           emit(AuthUnauthenticated());
         }
@@ -76,6 +72,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   //----------------------------------------------------------------------------
   /// إنشاء حساب لأول مرة
+
   Future<void> register({
     required String firstName,
     required String lastName,
@@ -96,7 +93,7 @@ class AuthCubit extends Cubit<AuthState> {
         emit(AuthFailure(_mapFailureToMessage(failure)));
       },
       (user) {
-        emit(UnRegisteredAccount());
+        emit(AuthAuthenticated(user));
       },
     );
   }

@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:tfouki/core/config/themes/theme_cubit/theme_cubit.dart';
+import 'package:tfouki/features/auth/domain/entities/student.dart';
 import 'package:tfouki/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:tfouki/features/home/data/models/subjects.dart';
 import 'package:tfouki/features/home/presentation/widgets/subject_card.dart';
 import 'package:tfouki/features/lessons/presentation/pages/lessons_screen.dart';
 
 class HomeScreen extends StatelessWidget {
+  final Student student;
   final List<Subject> subjects = subjectsList;
-  HomeScreen({super.key});
+  HomeScreen({super.key, required this.student});
 
   static const double _padding = 12.0;
   static const int _crossAxisCount = 2;
@@ -19,8 +21,6 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _buildAppBar(context),
-      // 1. إضافة القائمة الجانبية (Drawer) إلى الـ Scaffold
-      // استخدمنا endDrawer لأن أيقونة الفتح على اليمين (في actions)
       endDrawer: _buildEndDrawer(context),
       body: _buildSubjectsGrid(context),
     );
@@ -57,17 +57,12 @@ class HomeScreen extends StatelessWidget {
   Widget _buildEndDrawer(BuildContext context) {
     return Drawer(
       child: ListView(
-        padding: EdgeInsets.zero, // لإزالة الحشو العلوي الافتراضي
+        padding: EdgeInsets.zero,
         children: [
           // يمكنك إضافة رأس للقائمة هنا مثل DrawerHeader إذا أردت
-          const DrawerHeader(
-            decoration: BoxDecoration(
-              color: Colors.blue, // يمكنك تغييره ليلائم تصميمك
-            ),
-            child: Text(
-              'القائمة',
-              style: TextStyle(color: Colors.white, fontSize: 24),
-            ),
+          DrawerHeader(
+            decoration: BoxDecoration(color: Theme.of(context).primaryColor),
+            child: Image.asset('assets/images/app_logo/logo_without_bg.png'),
           ),
           ListTile(
             leading: const Icon(Icons.logout),
@@ -104,10 +99,22 @@ class HomeScreen extends StatelessWidget {
         ),
         itemBuilder: (context, index) {
           final subject = subjects[index];
+          final isAllowed = subject.isSubscribed(student);
+
           return SubjectCard(
             subjectName: subject.name,
             icon: subject.icon,
-            onTap: () => _navigateToLessons(context, subject),
+            onTap: () {
+              if (isAllowed) {
+                _navigateToLessons(context, subject);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('لم يتم تفعيل اشتراكك في ${subject.name}'),
+                  ),
+                );
+              }
+            },
           );
         },
       ),

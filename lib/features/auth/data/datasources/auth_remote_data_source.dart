@@ -1,11 +1,3 @@
-// Remote data source الآن يستخدم
-// ApiClient
-// بدلاً من
-// Dio مباشرة.
-//-----
-// AuthException / ServerException
-// ApiClient يتولى تحويل أخطاء الشبكة إلى
-//-----
 import 'package:tfouki/core/error/exceptions.dart';
 import 'package:tfouki/core/network/api_client.dart';
 import 'package:tfouki/core/network/endpoints.dart';

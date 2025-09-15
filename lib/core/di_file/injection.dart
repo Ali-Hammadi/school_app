@@ -1,12 +1,14 @@
-// lib/di/di.dart
-// تهيئة تبعيات بسيطة بدون حزم DI خارجية.
-// استخدم setupAuthModule() مرة واحدة قبل runApp().
-// createAuthCubit() متوفر كبديل لإنشاء Cubit مستقل (مثلاً داخل BlocProvider).
+// lib/core/di_file/injection.dart
+// Central simple DI module (no external DI package).
+// استدعِ setupAuthModule() و/أو setupLessonVideoModule() قبل runApp() حسب الحاجة.
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:dio/dio.dart';
 
 import 'package:tfouki/core/network/api_client.dart';
 import 'package:tfouki/core/storage/token_storage.dart';
+
+// auth imports
 import 'package:tfouki/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:tfouki/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:tfouki/features/auth/domain/repositories/auth_repository.dart';
@@ -16,8 +18,17 @@ import 'package:tfouki/features/auth/domain/usecases/logout.dart';
 import 'package:tfouki/features/auth/domain/usecases/register.dart';
 import 'package:tfouki/features/auth/presentation/cubit/auth_cubit.dart';
 
-/// المتغيرات المنشأة كـ singletons عبر هذه الوحدة.
-/// ملاحظة: نستخدم 'late' لكن نحمي الوصول عبر _isInitialized.
+// lesson video imports
+import 'package:tfouki/core/network/endpoints.dart';
+import 'package:tfouki/features/lesson_video/data/datasources/lesson_video_remote_data_source.dart';
+import 'package:tfouki/features/lesson_video/data/repositories/lesson_video_repository_impl.dart';
+import 'package:tfouki/features/lesson_video/domain/repositories/lesson_video_repository.dart';
+import 'package:tfouki/features/lesson_video/domain/usecases/get_lesson_videos.dart';
+import 'package:tfouki/features/lesson_video/presentation/cubit/lesson_video_cubit.dart';
+
+/// -----------------------------
+/// Auth module singletons
+/// -----------------------------
 late TokenStorage tokenStorage;
 late ApiClient apiClient;
 late AuthRemoteDataSource authRemoteDataSource;
@@ -28,25 +39,21 @@ late RegisterUseCase registerUseCase;
 late LogoutUseCase logoutUseCase;
 late GetProfileUseCase getProfileUseCase;
 
-/// الـ Cubit العام (singleton) — سيتم تهيئته في setupAuthModule()
 late AuthCubit authCubit;
 
-/// حارس لمنع تهيئة مكررة أو الوصول قبل التهيئة
-bool _isInitialized = false;
+bool _isAuthModuleInitialized = false;
 
 /// استدعِ هذه الدالة مرة واحدة قبل runApp()
-/// مثال: await setupAuthModule();
 Future<void> setupAuthModule() async {
-  if (_isInitialized) return; // تجنّب تهيئة مكررة
+  if (_isAuthModuleInitialized) return;
 
-  // 1) Token storage (يستخدم FlutterSecureStorage داخلياً)
+  // 1) Token storage
   tokenStorage = TokenStorage(const FlutterSecureStorage());
 
-  // 2) ApiClient الذي يضيف الـ token header تلقائياً إن وجد
+  // 2) ApiClient (مركزي)
   apiClient = ApiClient(tokenStorage: tokenStorage);
 
-  // 3) Remote data source يعتمد الآن على ApiClient (ليس Dio)
-  //    — هذا يسمح بمركزية التعامل مع Authorization header و 401 و تحويل الأخطاء.
+  // 3) Remote data source
   authRemoteDataSource = AuthRemoteDataSourceImpl(apiClient);
 
   // 4) Repository
@@ -69,11 +76,10 @@ Future<void> setupAuthModule() async {
     getProfileUseCase: getProfileUseCase,
   );
 
-  _isInitialized = true;
+  _isAuthModuleInitialized = true;
 }
 
-/// بديل: إن أردت أن يُنشئ BlocProvider نسخة جديدة بدلاً من استخدام singleton
-/// مناسب للـ widget trees التي تريد Cubit مستقل لكل Provider.
+/// بديل factory: إنشاء AuthCubit مستقل (لو أردت Cubit محلي داخل BlocProvider)
 AuthCubit createAuthCubit() {
   final tokenSt = TokenStorage(const FlutterSecureStorage());
   final client = ApiClient(tokenStorage: tokenSt);
@@ -88,12 +94,11 @@ AuthCubit createAuthCubit() {
   );
 }
 
-/// لو أردت مسح الموارد (مثلاً في اختبارات أو عند إعادة التهيئة)
-Future<void> disposeModule({bool clearToken = false}) async {
-  if (!_isInitialized) return;
+/// تنظيف الموارد (اختياري)
+Future<void> disposeAuthModule({bool clearToken = false}) async {
+  if (!_isAuthModuleInitialized) return;
 
   try {
-    // اغلق الـ Cubit إذا كان لا يزال شغّالاً
     await authCubit.close();
   } catch (_) {}
 
@@ -103,5 +108,71 @@ Future<void> disposeModule({bool clearToken = false}) async {
     } catch (_) {}
   }
 
-  _isInitialized = false;
+  _isAuthModuleInitialized = false;
+}
+
+/// -----------------------------
+/// Lesson Video module (new)
+/// -----------------------------
+late Dio _lessonVideoDio;
+late LessonVideoRemoteDataSource lessonVideoRemoteDataSource;
+late LessonVideoRepository lessonVideoRepository;
+late GetLessonVideos getLessonVideos;
+late LessonVideoCubit lessonVideoCubit;
+
+bool _isLessonVideoModuleInitialized = false;
+
+/// استدعِ هذه الدالة مرة واحدة قبل runApp() إن رغبت في تهيئة singleton
+Future<void> setupLessonVideoModule() async {
+  if (_isLessonVideoModuleInitialized) return;
+
+  // يمكنك استبدال Dio بقاعدة ApiClient إذا رغبت (إعادة استخدام apiClient)
+  _lessonVideoDio = Dio(
+    BaseOptions(
+      baseUrl: Endpoints.baseUrl,
+      headers: {"Content-Type": "application/json"},
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 15),
+    ),
+  );
+
+  lessonVideoRemoteDataSource = LessonVideoRemoteDataSourceImpl(
+    dio: _lessonVideoDio,
+  );
+
+  lessonVideoRepository = LessonVideoRepositoryImpl(
+    remoteDataSource: lessonVideoRemoteDataSource,
+  );
+
+  getLessonVideos = GetLessonVideos(lessonVideoRepository);
+
+  // optional: cubit singleton
+  lessonVideoCubit = LessonVideoCubit(getLessonVideos);
+
+  _isLessonVideoModuleInitialized = true;
+}
+
+/// Factory: إنشاء Cubit جديد (مفيد لو أردت Cubit محلي لكل شاشة)
+LessonVideoCubit createLessonVideoCubit() {
+  final localDio = Dio(
+    BaseOptions(
+      baseUrl: Endpoints.baseUrl,
+      headers: {"Content-Type": "application/json"},
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 15),
+    ),
+  );
+
+  final remote = LessonVideoRemoteDataSourceImpl(dio: localDio);
+  final repo = LessonVideoRepositoryImpl(remoteDataSource: remote);
+  final uc = GetLessonVideos(repo);
+  return LessonVideoCubit(uc);
+}
+
+/// تنظيف موارد الـ lesson video module (اختياري)
+Future<void> disposeLessonVideoModule() async {
+  try {
+    await lessonVideoCubit.close();
+  } catch (_) {}
+  _isLessonVideoModuleInitialized = false;
 }

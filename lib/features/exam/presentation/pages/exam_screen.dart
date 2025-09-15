@@ -80,9 +80,9 @@ class _ExamScreenState extends State<ExamScreen> {
     } catch (e) {
       // عرض رسالة خطأ للمستخدم لو حصل خطأ غير متوقّع
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('فشل إنهاء الامتحان: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('فشل إنهاء الامتحان: $e')));
       }
     }
   }
@@ -98,6 +98,7 @@ class _ExamScreenState extends State<ExamScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.lessonName),
+        automaticallyImplyLeading: false,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(30),
           child: BlocBuilder<ExamCubit, ExamState>(
@@ -105,14 +106,14 @@ class _ExamScreenState extends State<ExamScreen> {
               String timeText =
                   '${_timeLeft.inMinutes.toString().padLeft(2, '0')}:${(_timeLeft.inSeconds % 60).toString().padLeft(2, '0')}';
               return Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'الوقت المتبقي: $timeText',
-                    ),
+                    Text('الوقت المتبقي: $timeText'),
                     if (state.isFinished)
                       Text(
                         'النتيجة: ${state.score}%',
@@ -135,9 +136,9 @@ class _ExamScreenState extends State<ExamScreen> {
             current.errorMessage != null,
         listener: (context, state) {
           if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage!)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
           }
         },
         child: BlocBuilder<ExamCubit, ExamState>(
@@ -191,8 +192,9 @@ class _ExamScreenState extends State<ExamScreen> {
                       final selectedAnswer = state.answers[question.id];
 
                       // حالة الحفظ لهذه السؤال
-                      final bool isSaving =
-                          state.savingStarIds.contains(question.id);
+                      final bool isSaving = state.savingStarIds.contains(
+                        question.id,
+                      );
 
                       return QuestionCard(
                         question: question,
@@ -200,14 +202,16 @@ class _ExamScreenState extends State<ExamScreen> {
                         isFinished: state.isFinished,
                         isSaving: isSaving,
                         onSelectAnswer: (option) {
-                          context
-                              .read<ExamCubit>()
-                              .selectAnswer(question.id, option);
+                          context.read<ExamCubit>().selectAnswer(
+                            question.id,
+                            option,
+                          );
                         },
                         onToggleStar: (newValue) async {
-                          await context
-                              .read<ExamCubit>()
-                              .toggleStar(question.id, newValue);
+                          await context.read<ExamCubit>().toggleStar(
+                            question.id,
+                            newValue,
+                          );
                         },
                       );
                     },

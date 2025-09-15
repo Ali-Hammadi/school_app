@@ -40,7 +40,6 @@ final appThemeData = {
       onSecondary: Colors.white,
     ),
 
-    // Text theme - أضفت titleLarge مع الحفاظ على قيمك الموجودة
     textTheme: const TextTheme(
       titleLarge: TextStyle(
         fontSize: 20,
@@ -62,7 +61,7 @@ final appThemeData = {
     // Divider
     dividerColor: AppColors.lightBorder,
 
-    // InputDecorationTheme: أضفتها لتوحيد شكل الحقول (CustomTextField يستفيد منها)
+    // InputDecorationTheme:(CustomTextField يستفيد منها)
     inputDecorationTheme: const InputDecorationTheme(
       filled: true,
       fillColor: AppColors.lightCard,
@@ -79,6 +78,16 @@ final appThemeData = {
         backgroundColor: AppColors.lightPrimary,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+
+    // OutlinedButtonTheme
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.lightPrimary,
+        side: const BorderSide(color: AppColors.lightPrimary, width: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(vertical: 10),
       ),
     ),
 
@@ -161,6 +170,16 @@ final appThemeData = {
         backgroundColor: AppColors.nightPrimary,
         foregroundColor: Colors.black,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+
+    // OutlinedButtonTheme
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.nightPrimaryLight,
+        side: const BorderSide(color: AppColors.nightPrimaryLight, width: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(vertical: 10),
       ),
     ),
 
