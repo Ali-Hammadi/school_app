@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tfouki/features/bookmarked_questions/domain/repositories/question_repository.dart';
+import 'package:tfouki/features/bookmarked_questions/presentation/cubit/marked_questions_cubit.dart';
+import 'package:tfouki/features/bookmarked_questions/presentation/pages/bookmarked_questions_screen.dart';
 
 class CustomBottomBar extends StatelessWidget {
   const CustomBottomBar({super.key});
@@ -7,16 +11,12 @@ class CustomBottomBar extends StatelessWidget {
     required BuildContext context,
     required String iconPath,
     required String tooltip,
-    required String routeName,
+    required VoidCallback onTap,
   }) {
     return Tooltip(
       message: tooltip,
       child: InkWell(
-        onTap: () {
-          if (ModalRoute.of(context)?.settings.name != routeName) {
-            Navigator.pushNamed(context, routeName);
-          }
-        },
+        onTap: onTap,
         child: SizedBox.expand(
           child: Padding(
             padding: const EdgeInsets.all(0.0),
@@ -42,7 +42,11 @@ class CustomBottomBar extends StatelessWidget {
                 context: context,
                 iconPath: 'assets/images/icons/notes.png',
                 tooltip: 'Notes',
-                routeName: '/notes',
+                onTap: () {
+                  if (ModalRoute.of(context)?.settings.name != '/notes') {
+                    Navigator.pushNamed(context, '/notes');
+                  }
+                },
               ),
             ),
             Expanded(
@@ -50,15 +54,35 @@ class CustomBottomBar extends StatelessWidget {
                 context: context,
                 iconPath: 'assets/images/icons/golden_pages.png',
                 tooltip: 'Home',
-                routeName: '/home',
+                onTap: () {
+                  if (ModalRoute.of(context)?.settings.name != '/home') {
+                    Navigator.pushNamed(context, '/home');
+                  }
+                },
               ),
             ),
             Expanded(
               child: _buildIcon(
                 context: context,
                 iconPath: 'assets/images/icons/stats.png',
-                tooltip: 'Starred Questions',
-                routeName: '/starred_questions',
+                tooltip: 'Marked Questions',
+                onTap: () {
+                  // هنا الاستدعاء مع BlocProvider
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => BlocProvider(
+                        create: (context) =>
+                            MarkedQuestionsCubit(
+                              context.read<MarkedQuestionsRepository>(),
+                            )..loadMarkedQuestions(
+                              1,
+                            ), // 👈 subjectId مؤقت (غيره حسب الشاشة الحالية)
+                        child: const MarkedQuestionsScreen(subjectId: 1),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],

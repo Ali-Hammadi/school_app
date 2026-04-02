@@ -3,7 +3,6 @@ import 'package:tfouki/features/auth/domain/entities/student.dart';
 
 import 'package:tfouki/features/auth/presentation/pages/login_screen.dart';
 import 'package:tfouki/features/auth/presentation/pages/register_screen.dart';
-import 'package:tfouki/features/bookmarked_questions/presentation/pages/bookmarked_questions_screen.dart';
 import 'package:tfouki/features/home/presentation/pages/home_screen.dart';
 import 'package:tfouki/features/notes/presentation/pages/notes_screen.dart';
 
@@ -17,11 +16,10 @@ class RouteGenerator {
       case '/home':
         final student = settings.arguments as Student;
         return MaterialPageRoute(builder: (_) => HomeScreen(student: student));
-
       case '/notes':
         return MaterialPageRoute(builder: (_) => NotesScreen());
-      case '/starred_questions':
-        return MaterialPageRoute(builder: (_) => StarredQuestionsScreen());
+      // case '/starred_questions':
+      //   return MaterialPageRoute(builder: (_) => StarredQuestionsScreen());
 
       default:
         return MaterialPageRoute(
