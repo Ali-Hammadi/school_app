@@ -1,10 +1,10 @@
 # tfouki
 
-A new Flutter project.
+A new Flutter project for school app.
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+This project is a starting point for a Flutter application with features like lessons, exams, bookmarked questions, notes, etc.
 
 A few resources to get you started if this is your first Flutter project:
 
@@ -14,3 +14,6 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Project Repo
+https://github.com/Ali-Hammadi/school_app

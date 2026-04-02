@@ -1,1 +1,77 @@
-# macOS&#10;.DS_Store&#10;&#10;# Flutter web builds&#10;/web/build/&#10;&#10;# iOS CocoaPods&#10;/ios/Pods/&#10;Podfile.lock&#10;&#10;# Linux/macOS builds&#10;/linux/build/&#10;/macos/build/&#10;&#10;# Firebase&#10;**/firebase_*&#10;**/.firebaserc&#10;&#10;# Testing&#10;**/test/coverage&#10;lcov.info&#10;&#10;# Packages&#10;**/.packages&#10;.flutter-plugins
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrating_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Dependency lockfiles
+pubspec.lock
+
+# Local databases
+**/assets/database/*.db
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# API keys/secrets
+*.key
+*.pem
+*.p12
+*.p8
+*credentials*
+*secrets*
+
+# Android
+local.properties
+**/google-services.json
+*.keystore
+*.jks
+
+# IDE/Editor
+.vscode/
+flutter_*.log
+
+# macOS
+.DS_Store
