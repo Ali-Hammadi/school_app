@@ -70,7 +70,8 @@ This project is not open source to upload .
 ## 📞 Contact
 
 For questions or support, please reach out to the project maintainer.
-
+email: hamadea524@gmail.com
+phone: 0963937472856
 ---
 
 **Repository**: https://github.com/Ali-Hammadi/school_app
